@@ -1,0 +1,39 @@
+version: "3.8"
+
+# Levanta un Nextcloud REAL en localhost:8080 para que Selenium le pegue de verdad.
+# docker compose up -d   (tarda ~1-2 min en estar listo, checa con: docker compose logs -f app)
+
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=changeme_root
+      - MYSQL_PASSWORD=changeme_nc
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+
+  app:
+    image: nextcloud:30
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    volumes:
+      - nc_data:/var/www/html
+    environment:
+      - MYSQL_PASSWORD=changeme_nc
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=nextcloud
+      - MYSQL_HOST=db
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=changeme_admin
+      - NEXTCLOUD_TRUSTED_DOMAINS=localhost
+
+volumes:
+  db_data:
+  nc_data:

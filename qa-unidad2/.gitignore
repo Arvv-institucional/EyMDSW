@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+reports/*.html
+reports/coverage.xml
+.pytest_cache/
+.scannerwork/
+.DS_Store

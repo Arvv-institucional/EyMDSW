@@ -1,0 +1,53 @@
+name: QA Unidad 2 — Selenium + SonarQube
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # requerido por SonarQube para blame/historial
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Instalar Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Crear .env para CI
+        run: |
+          echo "NEXTCLOUD_BASE_URL=${{ secrets.NEXTCLOUD_BASE_URL }}" >> .env
+          echo "NEXTCLOUD_TEST_USER=${{ secrets.NEXTCLOUD_TEST_USER }}" >> .env
+          echo "NEXTCLOUD_TEST_PASSWORD=${{ secrets.NEXTCLOUD_TEST_PASSWORD }}" >> .env
+          echo "NEXTCLOUD_TEST_TOTP_SECRET=${{ secrets.NEXTCLOUD_TEST_TOTP_SECRET }}" >> .env
+          echo "SELENIUM_HEADLESS=1" >> .env
+
+      - name: Correr pytest (Selenium + cobertura)
+        run: pytest
+
+      - name: Subir reporte HTML como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pytest-html
+          path: reports/report.html
+
+      - name: Análisis SonarQube
+        if: always()
+        uses: SonarSource/sonarqube-scan-action@v4
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
