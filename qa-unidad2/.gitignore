@@ -7,3 +7,4 @@ reports/coverage.xml
 .pytest_cache/
 .scannerwork/
 .DS_Store
+.coverage

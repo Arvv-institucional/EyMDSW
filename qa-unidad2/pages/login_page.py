@@ -1,9 +1,26 @@
 """
 Page Object: pantalla de login de Nextcloud (módulo M2 — Auth).
 
-⚠️ VERIFICA ESTOS SELECTORES contra tu staging v30.0.0 con el inspector del navegador
-antes de confiar en ellos. Son los IDs que Nextcloud ha usado de forma estable en su
-login.html, pero pueden variar por tema/versión/apps instaladas.
+Selectores verificados contra el código fuente real del componente Vue
+core/src/components/login/LoginForm.vue y LoginButton.vue (v30.0.0, el mismo
+tag que usamos en la instancia local de docker-compose):
+  - input#user (name="user")            -> NcTextField id="user"
+  - input#password (name="password")    -> NcPasswordField id="password"
+  - button[data-login-form-submit]      -> atributo puesto en LoginButton, se
+                                            propaga al <button type="submit"> raíz
+  - #content (core/templates/layout.user.php línea 84) -> SOLO existe en el
+    layout autenticado. OJO: #header existe TAMBIÉN en layout.guest.php (el
+    de /login), así que NO sirve como marcador de sesión iniciada -- se
+    detectó este falso positivo corriendo la suite real contra el docker
+    local y se corrigió aquí.
+  - .input-field__helper-text-message--error -> confirmado disparando un
+    login fallido real contra el docker local y volcando driver.page_source:
+    <p id="inputeynwk-helper-text" class="input-field__helper-text-message
+    input-field__helper-text-message--error">Wrong login or password.</p>
+    (el id "inputeynwk-..." es aleatorio por render, no usarlo). Se deja
+    .notecard--error como fallback por si el error viene de otro flujo
+    (p.ej. apacheAuthFailed, que se muestra como NcNoteCard en vez de
+    helper-text del campo password).
 """
 from selenium.webdriver.common.by import By
 from .base_page import BasePage
@@ -12,9 +29,9 @@ from .base_page import BasePage
 class LoginPage(BasePage):
     USER_INPUT = (By.ID, "user")
     PASSWORD_INPUT = (By.ID, "password")
-    SUBMIT_BUTTON = (By.CSS_SELECTOR, "#submit-form, button[type='submit']")
-    ERROR_MESSAGE = (By.CSS_SELECTOR, ".warning, .login-form-invalid, #password-input .warning")
-    LOGGED_IN_MARKER = (By.ID, "header")  # aparece en el dashboard tras login exitoso
+    SUBMIT_BUTTON = (By.CSS_SELECTOR, "button[data-login-form-submit], button[type='submit']")
+    ERROR_MESSAGE = (By.CSS_SELECTOR, ".input-field__helper-text-message--error, .notecard--error")
+    LOGGED_IN_MARKER = (By.ID, "content")  # solo existe en layout.user.php (autenticado)
 
     def open_login(self):
         self.open("/login")

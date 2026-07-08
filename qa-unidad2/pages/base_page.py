@@ -3,6 +3,7 @@ Clase base para todos los Page Objects.
 Centraliza esperas explícitas (WebDriverWait) — está PROHIBIDO usar time.sleep
 según la rúbrica (Parte A.3).
 """
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
@@ -45,5 +46,11 @@ class BasePage:
 
     def click(self, locator, timeout=DEFAULT_TIMEOUT):
         el = self.wait_clickable(locator, timeout)
-        el.click()
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", el)
+        try:
+            el.click()
+        except ElementClickInterceptedException:
+            # Header/menús con animación pueden tapar el elemento un instante.
+            # Reintenta con un click nativo vía JS, que ignora la capa que intercepta.
+            self.driver.execute_script("arguments[0].click();", el)
         return el
