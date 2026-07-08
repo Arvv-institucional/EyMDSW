@@ -14,12 +14,22 @@
 
 | # | Prueba | Tipo | Resultado |
 |---|--------|------|-----------|
-| 1 | test_login_valido | Válido | |
-| 2 | test_login_password_incorrecto | Error | |
-| 3 | test_login_usuario_inexistente | Error | |
-| 4 | test_login_campos_vacios | Frontera | |
-| 5 | test_login_usuario_longitud_maxima | Frontera | |
-| 6 | test_login_data_driven_entradas_invalidas (parametrizado) | Data-driven | |
+| 1 | test_login_valido | Válido | PASSED |
+| 2 | test_login_password_incorrecto | Error | PASSED |
+| 3 | test_login_usuario_inexistente | Error | PASSED |
+| 4 | test_login_campos_vacios | Frontera | PASSED |
+| 5 | test_login_usuario_longitud_maxima | Frontera | PASSED |
+| 6 | test_login_data_driven_entradas_invalidas[usuario_vacio] (parametrizado) | Data-driven | PASSED |
+| 7 | test_login_data_driven_entradas_invalidas[password_vacio] (parametrizado) | Data-driven | PASSED |
+| 8 | test_login_data_driven_entradas_invalidas[intento_sqli_en_usuario] (parametrizado) | Data-driven | PASSED |
+| 9 | test_login_data_driven_entradas_invalidas[intento_xss_en_usuario] (parametrizado) | Data-driven | PASSED |
+| 10 | test_menu_usuario_muestra_logout (test_session.py, 2do POM) | Válido | PASSED |
+| 11 | test_logout_redirige_a_login (test_session.py, 2do POM) | Válido | PASSED |
+
+**Total: 11/11 passed** en `205.88s`, corrido localmente contra Nextcloud v30.0.17 (docker,
+tag equivalente a v30.0.0) el 2026-07-07. Cobertura de `pages/`: 76% total (`base_page.py`
+97%, `login_page.py` 100%, `topbar_page.py` 89%, `twofa_page.py` 0% — no se usa en el MVP,
+ver decisión de no probar 2FA en el brief).
 
 **1.4 Reporte HTML** — captura de `reports/report.html` con la suite en verde.
 
