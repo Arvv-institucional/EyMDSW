@@ -53,7 +53,8 @@ class BackupCodeStorage {
 		$this->mapper->deleteCodes($user);
 
 		$uid = $user->getUID();
-		foreach (range(1, min([$number, 20])) as $i) {
+		$codesToGenerate = min([$number, 20]);
+		for ($generated = 0; $generated < $codesToGenerate; $generated++) {
 			$code = $this->random->generate(self::$CODE_LENGTH, ISecureRandom::CHAR_HUMAN_READABLE);
 
 			$dbCode = new BackupCode();

@@ -29,6 +29,8 @@ class PublicKeyTokenProvider implements IProvider {
 	public const TOKEN_MIN_LENGTH = 22;
 	/** Token cache TTL in seconds */
 	private const TOKEN_CACHE_TTL = 10;
+	/** SonarQube php:S1192 - literal repetida 7 veces, movida a constante */
+	private const ERROR_INVALID_TOKEN_TYPE = 'Invalid token type';
 
 	use TTransactional;
 
@@ -232,7 +234,7 @@ class PublicKeyTokenProvider implements IProvider {
 			$token = $this->getToken($oldSessionId);
 
 			if (!($token instanceof PublicKeyToken)) {
-				throw new InvalidTokenException("Invalid token type");
+				throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 			}
 
 			$password = null;
@@ -302,7 +304,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function updateToken(OCPIToken $token) {
 		if (!($token instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 		$this->mapper->update($token);
 		$this->cacheToken($token);
@@ -310,7 +312,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function updateTokenActivity(OCPIToken $token) {
 		if (!($token instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 
 		$activityInterval = $this->config->getSystemValueInt('token_auth_activity_update', 60);
@@ -331,7 +333,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function getPassword(OCPIToken $savedToken, string $tokenId): string {
 		if (!($savedToken instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 
 		if ($savedToken->getPassword() === null) {
@@ -347,7 +349,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function setPassword(OCPIToken $token, string $tokenId, string $password) {
 		if (!($token instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 
 		$this->atomic(function () use ($password, $token) {
@@ -372,7 +374,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function rotate(OCPIToken $token, string $oldTokenId, string $newTokenId): OCPIToken {
 		if (!($token instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 
 		// Decrypt private key with oldTokenId
@@ -495,7 +497,7 @@ class PublicKeyTokenProvider implements IProvider {
 
 	public function markPasswordInvalid(OCPIToken $token, string $tokenId) {
 		if (!($token instanceof PublicKeyToken)) {
-			throw new InvalidTokenException("Invalid token type");
+			throw new InvalidTokenException(self::ERROR_INVALID_TOKEN_TYPE);
 		}
 
 		$token->setPasswordInvalid(true);

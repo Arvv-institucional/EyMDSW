@@ -39,25 +39,47 @@ ver decisión de no probar 2FA en el brief).
 
 **2.2 Las 5 dimensiones**
 
+Datos reales tomados del dashboard de SonarQube local (Community Build 26.6.0.123539,
+`http://localhost:9000/dashboard?id=equipo-arvizu_nextcloud-qa-u2`) tras el análisis del
+2026-07-08. Alcance analizado: `apps/twofactor_backupcodes`, `lib/private/Authentication`
+y `qa-unidad2/` (pages, tests, conftest). 4.2k líneas de código.
+
 | Dimensión | Rating | Nota |
 |---|---|---|
-| Reliability | | |
-| Security | | |
-| Maintainability | | |
-| Coverage | | |
-| Duplications | | |
+| Reliability | A | 0 bugs / 0 issues abiertos |
+| Security | A | 0 vulnerabilidades / 0 issues abiertos |
+| Maintainability | A | 143 code smells abiertos (todos MINOR/CRITICAL, ningún BLOCKER) |
+| Coverage | 4.6% | Ver nota en 2.4 |
+| Duplications | 0.7% | Sobre 7.2k líneas |
 
 **2.3 Issues analizados (≥3, corregidos ≥2)**
 
-| # | Tipo | Severidad | Regla | Línea | Corregido | Antes | Después |
+| # | Tipo | Severidad | Regla | Archivo / Línea | Corregido | Antes | Después |
 |---|------|-----------|-------|-------|-----------|-------|---------|
-| 1 | | | | | Sí/No | | |
-| 2 | | | | | Sí/No | | |
-| 3 | | | | | Sí/No | | |
+| 1 | Code Smell | CRITICAL | php:S6600 | `lib/private/Authentication/TwoFactorAuth/Manager.php:132` | Sí | `return ($provider instanceof IActivatableAtLogin);` | `return $provider instanceof IActivatableAtLogin;` |
+| 2 | Code Smell | MINOR | php:S1481 | `apps/twofactor_backupcodes/lib/Service/BackupCodeStorage.php:55-57` | Sí | `foreach (range(1, min([$number, 20])) as $i) {` (variable `$i` sin usar) | `for ($generated = 0; $generated < $codesToGenerate; $generated++) {` (sin variable muerta) |
+| 3 | Code Smell | CRITICAL | php:S1192 | `lib/private/Authentication/Token/PublicKeyTokenProvider.php` (7 ocurrencias: líneas 237, 307, 315, 336, 352, 377, 500) | Sí | `throw new InvalidTokenException("Invalid token type");` repetido 7 veces (literal duplicado) | Literal movido a `private const ERROR_INVALID_TOKEN_TYPE = 'Invalid token type';` y las 7 ocurrencias reemplazadas por `self::ERROR_INVALID_TOKEN_TYPE` |
 
-**2.4 Cobertura** — captura del % de Coverage conectado desde `coverage.xml`.
+Verificado vía API de SonarQube (`/api/issues/search`): el conteo total de issues abiertos
+bajó de 146 a 143 tras aplicar las 3 correcciones, y los mensajes específicos de cada regla
+ya no aparecen en los resultados.
 
-**2.5 Quality Gate** — Passed / Failed y por qué (qué condición lo determinó).
+**2.4 Cobertura** — 4.6% a nivel de proyecto completo (1,538 líneas a cubrir, 1,467 sin cubrir),
+conectado desde `qa-unidad2/reports/coverage.xml` (generado por pytest-cov y ajustado vía
+`.coveragerc` con `relative_files = True`). Este porcentaje es bajo porque el alcance de
+SonarQube incluye código de producción PHP (`lib/private/Authentication`,
+`apps/twofactor_backupcodes`) que no tiene pruebas unitarias — la suite Selenium es E2E y
+solo instrumenta cobertura sobre el framework Python de pruebas (`qa-unidad2/pages/`), que
+por sí solo alcanza 76.34% (`base_page.py` 97%, `login_page.py` 100%, `topbar_page.py` 89%,
+`twofa_page.py` 0%).
+
+**2.5 Quality Gate** — **Passed** (Quality Gate "Sonar way", condiciones sobre New Code:
+`new_coverage < 80%`, `new_duplicated_lines_density > 3%`, `new_violations > 0`). Al ser el
+primer análisis del proyecto (sin versión previa para comparar "new code"), SonarQube marca
+`ignoredConditions: true` y las 3 condiciones quedan en OK automáticamente
+(`new_violations: 0`, `new_duplicated_lines_density: 0.0`). El estado general del proyecto
+(Overall Code) muestra 0 bugs, 0 vulnerabilidades y 143 code smells, ninguno BLOCKER, por lo
+que el resultado es consistente con un proyecto saludable en las dimensiones evaluadas.
 
 ## 3. Parte C — Análisis y aportes
 
